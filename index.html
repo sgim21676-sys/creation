@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>달리고, 씻어내고, 읽는 사람 | 자기소개 포트폴리오</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts & Pretendard -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FDFBF7',
+                        beige: '#F4EFE6',
+                        'beige-dark': '#E8E0D2',
+                        terracotta: '#D97757',
+                        'terracotta-hover': '#C46445',
+                        'terracotta-light': '#F6E6E0',
+                        sage: '#7A918D',
+                        'sage-light': '#E9EFEA',
+                        brown: '#3D332B',
+                        'brown-light': '#6E6054',
+                    },
+                    fontFamily: {
+                        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+                        serif: ['"Noto Serif KR"', 'serif'],
+                        hand: ['"Nanum Pen Script"', 'cursive'],
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px -5px rgba(61, 51, 43, 0.06)',
+                        'soft-hover': '0 20px 40px -10px rgba(61, 51, 43, 0.12)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 기본 스타일 및 커스텀 유틸리티 */
+        body {
+            background-color: #FDFBF7;
+            color: #3D332B;
+            font-family: 'Pretendard', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* 스크롤 등장 애니메이션 */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 편집 모드 활성화 시 편집 가능한 텍스트 강조 스타일 */
+        body.edit-mode [data-editable] {
+            outline: 2px dashed rgba(217, 119, 87, 0.5);
+            outline-offset: 4px;
+            border-radius: 6px;
+            cursor: text;
+            transition: background-color 0.2s, outline-color 0.2s;
+        }
+        body.edit-mode [data-editable]:hover,
+        body.edit-mode [data-editable]:focus {
+            background-color: rgba(217, 119, 87, 0.08);
+            outline-color: #D97757;
+        }
+
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FDFBF7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E8E0D2;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D97757;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-terracotta/20 selection:text-brown">
+
+    <!-- 상단 편집 모드 안내 배너 (편집 모드 켜졌을 때만 표시) -->
+    <div id="edit-banner" class="hidden bg-terracotta text-white text-xs sm:text-sm py-2.5 px-4 text-center sticky top-0 z-50 shadow-md flex items-center justify-center gap-3 flex-wrap">
+        <span class="flex items-center gap-1.5 font-medium">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            편집 모드 활성화됨: 점선으로 표시된 텍스트나 프로필 사진을 클릭해 자유롭게 수정해보세요! (자동 저장됩니다)
+        </span>
+        <button onclick="resetContent()" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded-lg text-xs transition flex items-center gap-1">
+            <i data-lucide="rotate-ccw" class="w-3 h-3"></i> 초기값 복원
+        </button>
+    </div>
+
+    <!-- 1. 상단 네비게이션 바 -->
+    <header id="navbar" class="sticky top-0 z-40 bg-cream/85 backdrop-blur-md border-b border-beige-dark/50 transition-all duration-300">
+        <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+            <!-- 로고 / 이름 -->
+            <a href="#" class="flex items-center gap-2.5 group">
+                <span class="w-8 h-8 rounded-full bg-terracotta text-white flex items-center justify-center font-serif font-bold text-base shadow-sm group-hover:scale-105 transition-transform">
+                    숨
+                </span>
+                <span data-editable="nav-logo" class="font-serif font-bold text-lg sm:text-xl tracking-tight text-brown">
+                    이서진 <span class="text-sage text-xs sm:text-sm font-sans font-medium ml-1">Run · Bath · Read</span>
+                </span>
+            </a>
+
+            <!-- 데스크톱 앵커 링크 -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-brown-light">
+                <a href="#ritual" class="hover:text-terracotta transition-colors">나의 루틴</a>
+                <a href="#strengths" class="hover:text-terracotta transition-colors">나의 강점</a>
+                <a href="#log" class="hover:text-terracotta transition-colors">책갈피 & 기록</a>
+                <a href="#contact" class="hover:text-terracotta transition-colors">연락하기</a>
+            </nav>
+
+            <!-- 우측 컨트롤: 간편 편집 모드 토글 & 모바일 메뉴 버튼 -->
+            <div class="flex items-center gap-2.5">
+                <button id="edit-toggle-btn" onclick="toggleEditMode()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-beige hover:bg-beige-dark text-brown transition-all shadow-sm border border-beige-dark/60" title="텍스트를 직접 수정할 수 있습니다">
+                    <i data-lucide="pen-line" class="w-3.5 h-3.5 text-terracotta"></i>
+                    <span id="edit-btn-text">간편 편집</span>
+                </button>
+
+                <!-- 모바일 햄버거 버튼 -->
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl text-brown hover:bg-beige transition" aria-label="메뉴 열기">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 모바일 드롭다운 메뉴 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-cream border-b border-beige-dark px-6 py-4 space-y-3 shadow-soft">
+            <a href="#ritual" onclick="toggleMobileMenu()" class="block py-2 text-brown font-medium hover:text-terracotta">나의 루틴</a>
+            <a href="#strengths" onclick="toggleMobileMenu()" class="block py-2 text-brown font-medium hover:text-terracotta">나의 강점</a>
+            <a href="#log" onclick="toggleMobileMenu()" class="block py-2 text-brown font-medium hover:text-terracotta">책갈피 & 기록</a>
+            <a href="#contact" onclick="toggleMobileMenu()" class="block py-2 text-brown font-medium hover:text-terracotta">연락하기</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- 2. 히어로 섹션 (Hero) -->
+        <section class="relative pt-14 pb-20 sm:pt-24 sm:pb-32 px-5 sm:px-8 overflow-hidden">
+            <!-- 배경 장식 블러 원형 (세이지 그린 + 테라코타) -->
+            <div class="absolute top-12 -left-20 w-72 h-72 bg-sage/15 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+            <div class="absolute bottom-10 -right-20 w-80 h-80 bg-terracotta/10 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+
+            <div class="max-w-5xl mx-auto flex flex-col-reverse md:flex-row items-center gap-12 md:gap-16">
+                <!-- 좌측 인사말 텍스트 영역 -->
+                <div class="flex-1 text-center md:text-left reveal">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-light text-sage text-xs sm:text-sm font-semibold mb-6">
+                        <span class="w-2 h-2 rounded-full bg-sage animate-pulse"></span>
+                        <span data-editable="hero-badge">상쾌한 발걸음, 따뜻한 물기, 그리고 향긋한 페이지</span>
+                    </div>
+
+                    <h1 data-editable="hero-title" class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold text-brown leading-[1.38] mb-6 tracking-tight">
+                        달리고, 씻어내고,<br>
+                        <span class="text-terracotta underline decoration-terracotta/30 decoration-4 underline-offset-8">읽으며 나를 채우는</span><br>
+                        사람입니다.
+                    </h1>
+
+                    <p data-editable="hero-subtitle" class="text-brown-light text-base sm:text-lg leading-relaxed mb-8 max-w-xl mx-auto md:mx-0">
+                        아침 공기를 가르며 달릴 때 얻는 단단한 에너지, 따뜻한 물에 하루의 피로를 녹이는 여유, 그리고 조용한 카페 창가에서 책장을 넘기는 깊은 몰입을 사랑합니다. 이러한 일상의 리듬으로 단단하고 다정한 결과를 만들어갑니다.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3.5">
+                        <a href="#ritual" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-terracotta hover:bg-terracotta-hover text-white font-medium text-sm sm:text-base shadow-soft hover:shadow-soft-hover transition-all flex items-center justify-center gap-2">
+                            <span>나의 루틴 들여다보기</span>
+                            <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#contact" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-beige hover:bg-beige-dark text-brown font-medium text-sm sm:text-base transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="coffee" class="w-4 h-4 text-terracotta"></i>
+                            <span>함께 이야기 나누기</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 우측 아치형 프로필 아바타 / 일러스트 프레임 -->
+                <div class="relative reveal">
+                    <div class="relative group cursor-pointer" onclick="triggerImageUpload()" title="클릭하여 프로필 사진 변경">
+                        <!-- 아치형 배경 장식 프레임 -->
+                        <div class="absolute -inset-3 rounded-t-full rounded-b-[2rem] bg-gradient-to-tr from-sage/25 via-beige-dark to-terracotta/25 rotate-2 group-hover:rotate-4 transition-transform duration-500"></div>
+                        
+                        <!-- 아치형 프로필 이미지 컨테이너 -->
+                        <div class="relative w-60 h-72 sm:w-72 sm:h-80 rounded-t-full rounded-b-[1.8rem] overflow-hidden bg-beige border-4 border-white shadow-soft flex items-center justify-center">
+                            <img id="profile-img" 
+                                 src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80" 
+                                 onerror="this.src='https://placehold.co/600x700/F4EFE6/D97757?text=Run+Bath+Read'"
+                                 alt="카페에서의 여유와 독서를 담은 이미지" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            
+                            <!-- 호버 시 사진 변경 안내 오버레이 -->
+                            <div class="absolute inset-0 bg-brown/45 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white p-4 text-center">
+                                <i data-lucide="camera" class="w-7 h-7 mb-1.5"></i>
+                                <span class="text-xs font-medium">클릭해서 내 사진으로 변경</span>
+                            </div>
+                        </div>
+
+                        <!-- 손글씨 감성 스티커 -->
+                        <div class="absolute -bottom-4 -left-5 bg-white px-4 py-2 rounded-2xl shadow-soft border border-beige-dark/60 -rotate-3">
+                            <p data-editable="hero-sticker" class="font-hand text-xl sm:text-2xl text-terracotta">
+                                "달린 뒤의 커피는 언제나 옳아요 ☕️"
+                            </p>
+                        </div>
+                    </div>
+                    <!-- 숨겨진 파일 인풋 -->
+                    <input type="file" id="profile-upload" accept="image/*" class="hidden" onchange="handleImageChange(event)">
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 나의 완벽한 루틴 섹션 (My Favorite Ritual - 3단계 타임라인/카드) -->
+        <section id="ritual" class="py-20 sm:py-28 px-5 sm:px-8 bg-beige/60 border-y border-beige-dark/50">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-14 reveal">
+                    <span class="text-sage font-semibold text-xs sm:text-sm tracking-widest uppercase">My Favorite Ritual</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brown mt-2">나를 완성하는 세 가지 리듬</h2>
+                    <p data-editable="ritual-subtitle" class="text-brown-light text-sm sm:text-base mt-3 max-w-xl mx-auto">
+                        몸을 움직여 에너지를 깨우고, 온기로 비워낸 뒤, 활자로 마음을 채우는 저만의 완벽한 순환입니다. 각 카드를 눌러 상세 이야기를 확인해 보세요.
+                    </p>
+                </div>
+
+                <!-- 3단계 타임라인 연결선 (데스크톱 전용) -->
+                <div class="relative">
+                    <div class="hidden md:block absolute top-12 left-[16%] right-[16%] h-0.5 bg-gradient-to-r from-sage/40 via-terracotta/40 to-brown/30 z-0"></div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-7 relative z-10">
+                        <!-- 01. Run (달리기) -->
+                        <article onclick="openRitualModal(0)" class="group bg-cream rounded-2xl p-7 shadow-soft hover:shadow-soft-hover border border-beige-dark/60 cursor-pointer transition-all duration-300 hover:-translate-y-1.5 reveal">
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="w-12 h-12 rounded-2xl bg-sage-light text-sage flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
+                                    <i data-lucide="footprints" class="w-6 h-6"></i>
+                                </div>
+                                <span class="font-serif text-sm font-bold text-sage bg-sage-light/70 px-3 py-1 rounded-full">01 · RUN</span>
+                            </div>
+                            
+                            <h3 data-editable="ritual-1-title" class="font-serif font-bold text-xl text-brown group-hover:text-sage transition-colors mb-3">
+                                호흡을 맞추는 달리기
+                            </h3>
+                            <p data-editable="ritual-1-desc" class="text-brown-light text-sm leading-relaxed mb-5">
+                                한 걸음씩 땅을 딛으며 어제의 나보다 조금 더 나아갑니다. 숨이 차오르는 순간을 지나 마주하는 상쾌함은 어떤 일도 해낼 수 있다는 지구력과 꾸준함의 원천이 됩니다.
+                            </p>
+                            <div class="pt-4 border-t border-beige-dark/50 flex items-center justify-between text-xs font-semibold text-sage">
+                                <span>러닝 에피소드 보기</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                            </div>
+                        </article>
+
+                        <!-- 02. Bath (따뜻한 목욕) -->
+                        <article onclick="openRitualModal(1)" class="group bg-cream rounded-2xl p-7 shadow-soft hover:shadow-soft-hover border border-beige-dark/60 cursor-pointer transition-all duration-300 hover:-translate-y-1.5 reveal" style="transition-delay: 100ms;">
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="w-12 h-12 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
+                                    <i data-lucide="bath" class="w-6 h-6"></i>
+                                </div>
+                                <span class="font-serif text-sm font-bold text-terracotta bg-terracotta-light/70 px-3 py-1 rounded-full">02 · BATH</span>
+                            </div>
+                            
+                            <h3 data-editable="ritual-2-title" class="font-serif font-bold text-xl text-brown group-hover:text-terracotta transition-colors mb-3">
+                                온기로 비워내는 목욕
+                            </h3>
+                            <p data-editable="ritual-2-desc" class="text-brown-light text-sm leading-relaxed mb-5">
+                                달린 뒤 흐른 땀을 씻어내고 따뜻한 물에 몸을 담그는 시간입니다. 복잡했던 생각과 긴장을 부드럽게 녹여내며, 새로운 영감을 받아들일 수 있도록 마음을 정돈합니다.
+                            </p>
+                            <div class="pt-4 border-t border-beige-dark/50 flex items-center justify-between text-xs font-semibold text-terracotta">
+                                <span>회복의 시간 이야기</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                            </div>
+                        </article>
+
+                        <!-- 03. Cafe & Reading (카페에서의 독서) -->
+                        <article onclick="openRitualModal(2)" class="group bg-cream rounded-2xl p-7 shadow-soft hover:shadow-soft-hover border border-beige-dark/60 cursor-pointer transition-all duration-300 hover:-translate-y-1.5 reveal" style="transition-delay: 200ms;">
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="w-12 h-12 rounded-2xl bg-beige text-brown flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
+                                    <i data-lucide="book-open" class="w-6 h-6"></i>
+                                </div>
+                                <span class="font-serif text-sm font-bold text-brown bg-beige px-3 py-1 rounded-full">03 · CAFE & READ</span>
+                            </div>
+                            
+                            <h3 data-editable="ritual-3-title" class="font-serif font-bold text-xl text-brown group-hover:text-terracotta transition-colors mb-3">
+                                카페에서 깊어지는 독서
+                            </h3>
+                            <p data-editable="ritual-3-desc" class="text-brown-light text-sm leading-relaxed mb-5">
+                                개운한 몸으로 향긋한 커피 한 잔을 곁에 두고 책장을 넘깁니다. 고요한 백색소음 속에서 활자 속으로 깊이 빠져들며, 타인의 시선과 지혜를 내면으로 흡수합니다.
+                            </p>
+                            <div class="pt-4 border-t border-beige-dark/50 flex items-center justify-between text-xs font-semibold text-brown">
+                                <span>독서 취향 들여다보기</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 이 취향이 만든 나의 강점 (What Defines Me) -->
+        <section id="strengths" class="py-20 sm:py-28 px-5 sm:px-8">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-14 reveal">
+                    <span class="text-terracotta font-semibold text-xs sm:text-sm tracking-widest uppercase">What Defines Me</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brown mt-2">일상의 리듬이 빚어낸 나의 강점</h2>
+                    <p data-editable="strengths-desc" class="text-brown-light text-sm sm:text-base mt-3 max-w-xl mx-auto">
+                        좋아하는 일을 꾸준히 반복하며 길러온 태도는 제가 일하고 소통하는 방식의 단단한 밑거름입니다.
+                    </p>
+                </div>
+
+                <!-- 3단 강점 카드 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+                    <!-- 강점 1: 달리기 -> 회복탄력성과 실행력 -->
+                    <div class="bg-white rounded-2xl p-7 sm:p-8 shadow-soft hover:shadow-soft-hover border border-beige-dark/50 transition-all duration-300 hover:-translate-y-1 reveal">
+                        <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-sage bg-sage-light px-3 py-1 rounded-full mb-5">
+                            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                            <span>From Running</span>
+                        </div>
+                        <h3 data-editable="str-1-title" class="font-serif font-bold text-xl text-brown mb-3">
+                            회복탄력성과 꾸준한 실행력
+                        </h3>
+                        <p data-editable="str-1-desc" class="text-brown-light text-sm sm:text-[15px] leading-relaxed">
+                            목표한 거리를 완주하기 위해 페이스 조절을 하듯, 장기적인 프로젝트에서도 지치지 않고 꾸준히 나아갑니다. 예상치 못한 난관을 만나도 호흡을 가다듬고 다시 달리는 단단한 회복탄력성을 갖추고 있습니다.
+                        </p>
+                    </div>
+
+                    <!-- 강점 2: 목욕 -> 유연한 태도 -->
+                    <div class="bg-white rounded-2xl p-7 sm:p-8 shadow-soft hover:shadow-soft-hover border border-beige-dark/50 transition-all duration-300 hover:-translate-y-1 reveal" style="transition-delay: 100ms;">
+                        <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-terracotta bg-terracotta-light px-3 py-1 rounded-full mb-5">
+                            <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+                            <span>From Warm Bath</span>
+                        </div>
+                        <h3 data-editable="str-2-title" class="font-serif font-bold text-xl text-brown mb-3">
+                            정돈된 마음과 유연한 태도
+                        </h3>
+                        <p data-editable="str-2-desc" class="text-brown-light text-sm sm:text-[15px] leading-relaxed">
+                            하루의 열기를 식히고 마음을 비워내는 습관 덕분에, 스트레스 상황에서도 감정에 휩쓸리지 않고 차분하게 본질을 바라봅니다. 열린 마음으로 피드백을 수용하며 동료들과 부드럽게 조율합니다.
+                        </p>
+                    </div>
+
+                    <!-- 강점 3: 독서 -> 통찰과 공감 능력 -->
+                    <div class="bg-white rounded-2xl p-7 sm:p-8 shadow-soft hover:shadow-soft-hover border border-beige-dark/50 transition-all duration-300 hover:-translate-y-1 reveal" style="transition-delay: 200ms;">
+                        <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-brown bg-beige px-3 py-1 rounded-full mb-5">
+                            <i data-lucide="feather" class="w-3.5 h-3.5 text-terracotta"></i>
+                            <span>From Cafe Reading</span>
+                        </div>
+                        <h3 data-editable="str-3-title" class="font-serif font-bold text-xl text-brown mb-3">
+                            깊이 있는 통찰과 공감 능력
+                        </h3>
+                        <p data-editable="str-3-desc" class="text-brown-light text-sm sm:text-[15px] leading-relaxed">
+                            다양한 분야의 책을 읽으며 쌓은 문해력과 사유의 깊이는 문제를 다각도로 해석하는 힘이 됩니다. 타인의 이야기에 진심으로 귀 기울이고, 상대방의 입장에서 배려하는 따뜻한 결과물을 만듭니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 최근의 기록 / 책갈피 (Book & Run Log) -->
+        <section id="log" class="py-20 sm:py-28 px-5 sm:px-8 bg-beige/60 border-y border-beige-dark/50">
+            <div class="max-w-5xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4 reveal">
+                    <div>
+                        <span class="text-terracotta font-semibold text-xs sm:text-sm tracking-widest uppercase">Book & Run Log</span>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brown mt-2">요즘의 책갈피와 달리기 기록</h2>
+                    </div>
+                    <p class="text-brown-light text-sm">우측 상단 [간편 편집]을 누르면 내 기록으로 바꿀 수 있어요.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
+                    <!-- 좌측: 감성 책갈피 카드 (7컬럼) -->
+                    <div class="lg:col-span-7 bg-cream rounded-2xl p-7 sm:p-9 shadow-soft border border-beige-dark/60 relative overflow-hidden flex flex-col justify-between reveal">
+                        <!-- 책갈피 리본 장식 -->
+                        <div class="absolute top-0 right-8 w-8 h-14 bg-terracotta rounded-b-lg shadow-sm flex items-end justify-center pb-2 text-white">
+                            <i data-lucide="bookmark" class="w-4 h-4"></i>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center gap-2 text-xs font-semibold text-terracotta mb-4">
+                                <span>RECENT BOOKMARK</span>
+                                <span>·</span>
+                                <span data-editable="book-cafe">단골 카페 창가 자리에서</span>
+                            </div>
+
+                            <blockquote data-editable="book-quote" class="font-serif text-lg sm:text-xl font-semibold text-brown leading-relaxed mb-6 pr-8">
+                                "결국 우리를 지탱해 주는 것은 거창한 결심이 아니라, 매일 같은 시간에 운동화 끈을 묶고 좋아하는 책 한 페이지를 펼치는 사소하고 다정한 의식들이다."
+                            </blockquote>
+                        </div>
+
+                        <div class="pt-5 border-t border-beige-dark/60 flex flex-wrap items-center justify-between gap-2 text-sm">
+                            <div class="flex items-center gap-2 text-brown font-medium">
+                                <i data-lucide="book" class="w-4 h-4 text-terracotta"></i>
+                                <span data-editable="book-title">『나의 사적인 리듬에 대하여』</span>
+                            </div>
+                            <span data-editable="book-drink" class="text-xs text-brown-light bg-beige px-3 py-1 rounded-full">
+                                함께한 커피: 따뜻한 핸드드립 에티오피아
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 우측: 러닝 & 배스 티켓 카드 (5컬럼) -->
+                    <div class="lg:col-span-5 bg-white rounded-2xl p-7 sm:p-8 shadow-soft border border-beige-dark/60 flex flex-col justify-between relative reveal" style="transition-delay: 100ms;">
+                        <!-- 티켓 펀칭 장식 효과 -->
+                        <div class="hidden sm:block absolute -left-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-beige border-r border-beige-dark/60"></div>
+                        <div class="hidden sm:block absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-beige border-l border-beige-dark/60"></div>
+
+                        <div>
+                            <div class="flex items-center justify-between pb-4 mb-5 border-b border-dashed border-beige-dark">
+                                <span class="text-xs font-bold tracking-wider text-sage uppercase flex items-center gap-1.5">
+                                    <i data-lucide="activity" class="w-4 h-4"></i>
+                                    WEEKLY ROUTINE TICKET
+                                </span>
+                                <span data-editable="run-date" class="text-xs text-brown-light font-mono">2026. AUTUMN</span>
+                            </div>
+
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs text-brown-light">선호하는 러닝 코스</span>
+                                    <span data-editable="run-course" class="text-sm font-semibold text-brown">아침 한강 공원 & 숲길 5km</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs text-brown-light">편안한 나의 페이스</span>
+                                    <span data-editable="run-pace" class="text-sm font-semibold text-sage">5'45" / km (대화 가능한 속도)</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs text-brown-light">목욕 후 애정하는 향</span>
+                                    <span data-editable="bath-scent" class="text-sm font-semibold text-terracotta">편백나무(히노끼) & 라벤더</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-dashed border-beige-dark flex items-center justify-between text-xs text-brown-light">
+                            <span data-editable="ticket-note">몸과 마음의 온도를 36.5°C로 유지 중</span>
+                            <span class="font-mono font-bold text-brown">NO. 042</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Contact & Footer (연락하기) -->
+        <section id="contact" class="py-20 sm:py-28 px-5 sm:px-8">
+            <div class="max-w-3xl mx-auto text-center reveal">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-terracotta-light text-terracotta mb-6">
+                    <i data-lucide="coffee" class="w-6 h-6"></i>
+                </div>
+                
+                <h2 data-editable="contact-title" class="font-serif text-2xl sm:text-4xl font-bold text-brown mb-4 leading-snug">
+                    함께 달릴 코스나 좋은 책,<br class="hidden sm:inline">
+                    혹은 새로운 이야기를 나누고 싶다면
+                </h2>
+                <p data-editable="contact-subtitle" class="text-brown-light text-base sm:text-lg leading-relaxed mb-10 max-w-xl mx-auto">
+                    언제든 편하게 연락해 주세요. 따뜻한 커피 한 잔을 사이에 두고 대화를 나누듯, 반가운 마음으로 기다리고 있겠습니다.
+                </p>
+
+                <!-- 이메일 복사 박스 -->
+                <div class="bg-beige rounded-2xl p-5 sm:p-6 max-w-md mx-auto mb-10 border border-beige-dark flex flex-col sm:flex-row items-center justify-between gap-4 shadow-soft">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="mail" class="w-5 h-5 text-terracotta shrink-0"></i>
+                        <span id="email-text" data-editable="contact-email" class="font-medium text-brown text-sm sm:text-base select-all">
+                            seojin.ritual@example.com
+                        </span>
+                    </div>
+                    <button onclick="copyEmail()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 shadow-sm shrink-0">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>이메일 복사</span>
+                    </button>
+                </div>
+
+                <!-- SNS / 기록 링크 버튼들 -->
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl bg-white hover:bg-beige text-brown border border-beige-dark/60 shadow-soft text-sm font-medium transition flex items-center gap-2">
+                        <i data-lucide="instagram" class="w-4 h-4 text-terracotta"></i>
+                        <span>Instagram</span>
+                    </a>
+                    <a href="https://brunch.co.kr" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl bg-white hover:bg-beige text-brown border border-beige-dark/60 shadow-soft text-sm font-medium transition flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-4 h-4 text-terracotta"></i>
+                        <span>독서 & 에세이 블로그</span>
+                    </a>
+                    <a href="https://strava.com" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl bg-white hover:bg-beige text-brown border border-beige-dark/60 shadow-soft text-sm font-medium transition flex items-center gap-2">
+                        <i data-lucide="footprints" class="w-4 h-4 text-sage"></i>
+                        <span>Running Log</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="py-8 px-5 border-t border-beige-dark/60 bg-beige/40 text-center text-brown-light text-xs sm:text-sm">
+        <p data-editable="footer-copy">© 2026 이서진 (Seojin Lee). 달리고, 씻어내고, 읽으며 오늘도 단단하게 채워갑니다.</p>
+    </footer>
+
+    <!-- 루틴 상세 모달 창 -->
+    <div id="ritual-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-brown/50 backdrop-blur-sm transition-opacity" onclick="closeRitualModal()">
+        <div class="bg-cream rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-beige-dark relative transform transition-all" onclick="event.stopPropagation()">
+            <!-- 닫기 버튼 -->
+            <button onclick="closeRitualModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-beige hover:bg-beige-dark text-brown flex items-center justify-center transition" aria-label="모달 닫기">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <span id="modal-tag" class="inline-block px-3 py-1 rounded-full bg-sage-light text-sage text-xs font-semibold mb-3">
+                01 · RUN
+            </span>
+            <h3 id="modal-title" class="font-serif text-xl sm:text-2xl font-bold text-brown mb-4">
+                호흡을 맞추는 달리기
+            </h3>
+            
+            <div class="space-y-4 text-brown-light text-sm sm:text-base leading-relaxed mb-6">
+                <p id="modal-desc">상세 설명이 들어갑니다.</p>
+                <div class="bg-beige/70 rounded-xl p-4 space-y-2.5 text-xs sm:text-sm text-brown">
+                    <div class="flex justify-between gap-4">
+                        <span class="text-brown-light shrink-0">즐기는 시간</span>
+                        <span id="modal-time" class="font-medium text-right">이른 아침 7시 또는 해 질 녘</span>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <span class="text-brown-light shrink-0">나만의 포인트</span>
+                        <span id="modal-point" class="font-medium text-right">기록보다 호흡의 리듬에 집중하기</span>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <span class="text-brown-light shrink-0">일에 주는 영감</span>
+                        <span id="modal-inspiration" class="font-medium text-terracotta text-right">꾸준한 페이스 유지와 완주하는 힘</span>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="closeRitualModal()" class="w-full py-3 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white font-medium text-sm transition">
+                닫기
+            </button>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 (이메일 복사 등 피드백용) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-brown text-cream px-5 py-3 rounded-full shadow-lg text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-3">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-terracotta"></i>
+        <span id="toast-message">복사되었습니다!</span>
+    </div>
+
+    <!-- JavaScript 로직 -->
+    <script>
+        // 1. Lucide 아이콘 초기화
+        lucide.createIcons();
+
+        // 2. 루틴 상세 모달 데이터
+        const ritualDetails = [
+            {
+                tag: "01 · RUN (달리기)",
+                tagClass: "bg-sage-light text-sage",
+                title: "숨이 차오를수록 선명해지는 생각들",
+                desc: "처음 달리기를 시작했을 때는 1km를 채우는 것도 버거웠습니다. 하지만 속도에 욕심내지 않고 내 호흡에 맞는 보폭을 찾으면서 달리기는 가장 든든한 친구가 되었습니다. 땀을 흘리며 달리다 보면 머릿속을 맴돌던 고민들이 단순해지고, '일단 한 걸음 내딛자'는 긍정적인 실행력이 생깁니다.",
+                time: "주 3~4회, 상쾌한 아침 또는 선선한 저녁",
+                point: "이어폰 없이 발소리와 바람 소리 느끼기",
+                inspiration: "긴 호흡으로 프로젝트를 완주하는 지구력"
+            },
+            {
+                tag: "02 · BATH (따뜻한 목욕)",
+                tagClass: "bg-terracotta-light text-terracotta",
+                title: "열기를 식히고 마음을 비워내는 온기의 시간",
+                desc: "달리기로 뜨거워진 몸을 씻어낸 뒤, 따뜻한 물에 몸을 담그는 순간은 하루 중 가장 평화로운 쉼표입니다. 은은한 입욕제 향기 속에서 굳어 있던 근육과 마음의 긴장을 풀고 나면, 복잡했던 생각들이 차분히 가라앉으며 새로운 아이디어가 떠오를 여백이 만들어집니다.",
+                time: "러닝 직후 20~30분간의 온전한 휴식",
+                point: "스마트폰을 멀리 두고 조용히 호흡 고르기",
+                inspiration: "감정에 휩쓸리지 않는 차분함과 유연한 태도"
+            },
+            {
+                tag: "03 · CAFE & READ (카페에서의 독서)",
+                tagClass: "bg-beige text-brown",
+                title: "개운한 몸과 마음으로 마주하는 활자의 세계",
+                desc: "목욕을 마치고 개운한 상태로 동네의 아늑한 카페에 들어설 때의 설렘을 좋아합니다. 갓 내린 커피의 고소한 향을 맡으며 책장을 넘기면, 평소보다 문장들이 훨씬 깊고 선명하게 다가옵니다. 책 속에서 발견한 문장들을 노트에 기록하며 저만의 시선과 언어를 단단하게 다듬습니다.",
+                time: "주말 오전이나 평일 저녁, 아늑한 카페 창가",
+                point: "인상 깊은 문장에 밑줄 긋고 짧은 생각 남기기",
+                inspiration: "본질을 꿰뚫는 통찰력과 타인에 대한 깊은 공감"
+            }
+        ];
+
+        // 3. 스크롤 애니메이션 (Intersection Observer)
+        const observerOptions = {
+            threshold: 0.12,
+            rootMargin: "0px 0px -40px 0px"
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // 4. 모바일 메뉴 토글
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // 5. 이메일 클립보드 복사 & 토스트 알림 (iframe 호환 execCommand 사용)
+        function copyEmail() {
+            const emailText = document.getElementById('email-text').innerText.trim();
+            
+            const tempInput = document.createElement('textarea');
+            tempInput.value = emailText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast('이메일 주소가 복사되었습니다!');
+            } catch (err) {
+                showToast('복사에 실패했습니다. 직접 선택해 복사해주세요.');
+            }
+            
+            document.body.removeChild(tempInput);
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.innerText = message;
+            
+            toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        // 6. 루틴 상세 모달 제어
+        function openRitualModal(index) {
+            const data = ritualDetails[index];
+            if (!data) return;
+
+            const tagEl = document.getElementById('modal-tag');
+            tagEl.innerText = data.tag;
+            tagEl.className = `inline-block px-3 py-1 rounded-full text-xs font-semibold mb-3 ${data.tagClass}`;
+
+            document.getElementById('modal-title').innerText = data.title;
+            document.getElementById('modal-desc').innerText = data.desc;
+            document.getElementById('modal-time').innerText = data.time;
+            document.getElementById('modal-point').innerText = data.point;
+            document.getElementById('modal-inspiration').innerText = data.inspiration;
+
+            const modal = document.getElementById('ritual-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeRitualModal() {
+            const modal = document.getElementById('ritual-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // ESC 키로 모달 닫기
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeRitualModal();
+        });
+
+        // 7. 프로필 이미지 업로드 및 로컬스토리지 저장
+        function triggerImageUpload() {
+            document.getElementById('profile-upload').click();
+        }
+
+        function handleImageChange(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imgData = e.target.result;
+                document.getElementById('profile-img').src = imgData;
+                try {
+                    localStorage.setItem('ritual_portfolio_profile_img', imgData);
+                    showToast('프로필 사진이 변경되었습니다!');
+                } catch (err) {
+                    showToast('사진이 변경되었습니다 (용량이 커서 브라우저 저장은 생략됨)');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 8. 간편 편집 모드 (텍스트 직접 수정 및 자동 저장)
+        let isEditMode = false;
+        const STORAGE_KEY = 'ritual_portfolio_content_v1';
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const body = document.body;
+            const banner = document.getElementById('edit-banner');
+            const btnText = document.getElementById('edit-btn-text');
+            const toggleBtn = document.getElementById('edit-toggle-btn');
+            const editableElements = document.querySelectorAll('[data-editable]');
+
+            if (isEditMode) {
+                body.classList.add('edit-mode');
+                banner.classList.remove('hidden');
+                btnText.innerText = '편집 완료';
+                toggleBtn.classList.add('bg-terracotta', 'text-white', 'border-terracotta');
+                toggleBtn.classList.remove('bg-beige', 'text-brown');
+                
+                editableElements.forEach(el => {
+                    el.setAttribute('contenteditable', 'true');
+                });
+                showToast('편집 모드가 켜졌습니다. 원하는 문구를 클릭해 수정하세요!');
+            } else {
+                body.classList.remove('edit-mode');
+                banner.classList.add('hidden');
+                btnText.innerText = '간편 편집';
+                toggleBtn.classList.remove('bg-terracotta', 'text-white', 'border-terracotta');
+                toggleBtn.classList.add('bg-beige', 'text-brown');
+
+                editableElements.forEach(el => {
+                    el.removeAttribute('contenteditable');
+                });
+                saveAllContent();
+                showToast('수정된 내용이 저장되었습니다.');
+            }
+        }
+
+        // 수정된 텍스트 로컬스토리지에 저장
+        function saveAllContent() {
+            const data = {};
+            document.querySelectorAll('[data-editable]').forEach(el => {
+                const key = el.getAttribute('data-editable');
+                data[key] = el.innerHTML;
+            });
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {
+                console.warn('로컬 저장소 접근 제한:', e);
+            }
+        }
+
+        // 입력할 때마다 실시간 저장
+        document.addEventListener('input', (e) => {
+            if (isEditMode && e.target.hasAttribute('data-editable')) {
+                saveAllContent();
+            }
+        });
+
+        // 페이지 로드 시 저장된 내용 복원
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const savedContent = localStorage.getItem(STORAGE_KEY);
+                if (savedContent) {
+                    const data = JSON.parse(savedContent);
+                    Object.keys(data).forEach(key => {
+                        const el = document.querySelector(`[data-editable="${key}"]`);
+                        if (el) el.innerHTML = data[key];
+                    });
+                }
+
+                const savedImg = localStorage.getItem('ritual_portfolio_profile_img');
+                if (savedImg) {
+                    document.getElementById('profile-img').src = savedImg;
+                }
+            } catch (e) {
+                console.warn('저장된 데이터를 불러오는 중 오류 발생:', e);
+            }
+        });
+
+        // 초기값으로 리셋
+        function resetContent() {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem('ritual_portfolio_profile_img');
+            } catch (e) {}
+            location.reload();
+        }
+    </script>
+</body>
+</html>
